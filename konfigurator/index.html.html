@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schlosserei Chromik GbR – Konfigurator</title>
+  <meta name="description" content="In 3 Schritten zum Richtpreis-Angebot – Treppen, Geländer, Balkone, Vordächer und Glas. Schlosserei Chromik GbR." />
+  <style>
+    :root{
+      --bg:#0f1115;--card:#171a21;--muted:#9aa4af;--text:#e7edf3;--accent:#3b82f6;--accent-2:#22c55e;--danger:#ef4444;--border:#222634;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    a{color:var(--accent);text-decoration:none}
+    .container{max-width:1000px;margin:0 auto;padding:24px}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:grid;place-items:center;color:white;font-weight:800}
+    .title h1{font-size:20px;margin:0}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
+    .muted{color:var(--muted)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:720px){.grid.cols-2{grid-template-columns:1fr 1fr}.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    .kachel{border:1px solid var(--border);border-radius:14px;padding:16px;cursor:pointer;background:#12151c}
+    .kachel.active{outline:2px solid var(--accent);background:#0f1420}
+    .btn{appearance:none;border:1px solid var(--border);background:#0f1420;color:var(--text);padding:12px 16px;border-radius:12px;cursor:pointer;font-weight:600}
+    .btn.primary{background:var(--accent);border-color:transparent}
+    .btn.success{background:var(--accent-2);border-color:transparent}
+    .btn.ghost{background:transparent}
+    .btn.inline{padding:8px 12px;font-size:14px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .field{display:grid;gap:6px}
+    .field label{font-size:14px;color:var(--muted)}
+    .input,.select,.textarea{width:100%;padding:12px 12px;border:1px solid var(--border);background:#0b0e14;color:var(--text);border-radius:10px}
+    .textarea{min-height:88px;resize:vertical}
+    .stepper{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+    .dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border);color:var(--muted)}
+    .dot.active{background:var(--accent);color:white;border-color:transparent}
+    .divider{height:1px;background:var(--border);margin:16px 0}
+    .footer{margin-top:24px;font-size:13px;color:var(--muted)}
+    .warn{color:var(--danger);font-weight:600}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;color:var(--muted)}
+    .copy{user-select:all}
+    .hidden{display:none}
+    .right{display:flex;gap:10px;align-items:center}
+    .summary-box{background:#0e121a;border:1px dashed var(--border);padding:16px;border-radius:14px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">SC</div>
+        <div class="title">
+          <h1>Schlosserei Chromik GbR – Konfigurator</h1>
+          <div class="muted">In 3 Schritten zum Richtpreis-Angebot</div>
+        </div>
+      </div>
+      <div class="right">
+        <a class="badge" href="https://instagram.com/schlosserei_chromik_gbr" target="_blank" rel="noopener noreferrer">Instagram: @schlosserei_chromik_gbr</a>
+        <button class="btn inline" id="btnLoad">Projekt laden</button>
+      </div>
+    </header>
+
+    <div class="card" id="screenStart">
+      <h2>Start</h2>
+      <p class="muted">Treppen, Geländer, Balkone, Vordächer und Glas – passgenau für Ihr Projekt.<br/>Inspiration und Referenzen: <a href="https://instagram.com/schlosserei_chromik_gbr" target="_blank" rel="noopener noreferrer">@schlosserei_chromik_gbr</a></p>
+      <div class="row">
+        <button class="btn primary" id="btnStart">Konfiguration starten</button>
+        <button class="btn" id="btnStartLoad">Projekt laden</button>
+      </div>
+    </div>
+
+    <div class="stepper" id="stepper" style="display:none">
+      <div class="dot" data-step="1">1</div>
+      <div class="dot" data-step="2">2</div>
+      <div class="dot" data-step="3">3</div>
+      <div class="dot" data-step="4">4</div>
+    </div>
+
+    <!-- Schritt 1: Produktauswahl -->
+    <section class="card hidden" id="step1">
+      <h2>Schritt 1 – Produktauswahl</h2>
+      <p class="muted">Was möchten Sie konfigurieren?</p>
+      <div class="grid cols-3" id="productGrid">
+        <div class="kachel" data-value="Treppe">
+          <strong>Treppe</strong>
+          <div class="muted">Gerade oder mit Podest; Stahl; Stufen aus Aluminium‑Dielen, WPC, Holz oder Stein</div>
+        </div>
+        <div class="kachel" data-value="Geländer">
+          <strong>Geländer</strong>
+          <div class="muted">Innen/außen; Stahl/Edelstahl; Stäbe, Glas oder Blech</div>
+        </div>
+        <div class="kachel" data-value="Balkon / Anbau">
+          <strong>Balkon / Anbau</strong>
+          <div class="muted">Anbaubalkon, Plattform, Unterkonstruktion</div>
+        </div>
+        <div class="kachel" data-value="Vordach">
+          <strong>Vordach</strong>
+          <div class="muted">Pult‑/Sattelform; Glas oder Polycarbonat; Wandkonsolen</div>
+        </div>
+        <div class="kachel" data-value="Glas">
+          <strong>Glas</strong>
+          <div class="muted">Brüstung, Füllung, Stufen oder Sichtschutz</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="toStart1">Zurück</button>
+        <div style="flex:1"></div>
+        <button class="btn primary" id="toStep2" disabled>Weiter</button>
+      </div>
+    </section>
+
+    <!-- Schritt 2: Projektdaten -->
+    <section class="card hidden" id="step2">
+      <h2>Schritt 2 – Projektdaten</h2>
+      <div class="grid cols-2">
+        <div class="field"><label>Projektname<span class="warn"> *</span></label><input id="projektname" class="input" placeholder="z. B. Balkon Familie Müller"/></div>
+        <div class="field"><label>Einsatzort (PLZ / Ort)<span class="warn"> *</span></label><input id="einsatzort" class="input" placeholder="73312 Geislingen an der Steige"/></div>
+        <div class="field"><label>Vorname</label><input id="vorname" class="input"/></div>
+        <div class="field"><label>Nachname</label><input id="nachname" class="input"/></div>
+        <div class="field"><label>E‑Mail</label><input id="email" type="email" class="input"/></div>
+        <div class="field"><label>Telefon</label><input id="telefon" class="input"/></div>
+        <div class="field"><label>Baustellentyp</label>
+          <select id="baustellentyp" class="select">
+            <option value="Privat">Privat</option>
+            <option value="Gewerblich">Gewerblich</option>
+            <option value="Architekt">Architekt</option>
+          </select>
+        </div>
+        <div class="field"><label>Besonderheiten</label><textarea id="besonderheiten" class="textarea" placeholder="Zugang, Hanglage, Denkmalschutz ..."></textarea></div>
+      </div>
+      <p class="muted" style="margin-top:8px">Tipp: Laden Sie bei Bedarf Bilder und Skizzen im nächsten Schritt hoch. PLZ/Ort werden für die grobe Montagekalkulation benötigt. Mindestens E‑Mail <em>oder</em> Telefon angeben.</p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="backTo1">Zurück</button>
+        <div style="flex:1"></div>
+        <button class="btn primary" id="toStep3">Weiter</button>
+      </div>
+    </section>
+
+    <!-- Schritt 3: Produktspezifika (dynamisch) -->
+    <section class="card hidden" id="step3">
+      <h2>Schritt 3 – Details zum Produkt</h2>
+      <div id="dynamicFields" class="grid cols-2"></div>
+      <div class="divider"></div>
+      <div class="field">
+        <label>Fotos / Skizzen (optional)</label>
+        <input id="files" type="file" multiple accept="image/*,application/pdf" class="input" />
+        <small class="muted">Sie können mehrere Dateien auswählen.</small>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="backTo2">Zurück</button>
+        <div style="flex:1"></div>
+        <button class="btn primary" id="toStep4">Weiter</button>
+      </div>
+    </section>
+
+    <!-- Schritt 4: Zusammenfassung & Aktionen -->
+    <section class="card hidden" id="step4">
+      <h2>Schritt 4 – Preis & Zusammenfassung</h2>
+      <p class="muted">Sie erhalten gleich Ihren unverbindlichen Richtpreis (ohne Gewähr). Das verbindliche Angebot folgt nach Vor‑Ort‑Aufmaß und technischer Prüfung.</p>
+      <div id="summary" class="summary-box"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="backTo3">Zurück</button>
+        <div style="flex:1"></div>
+        <button class="btn" id="btnShare">Projektlink teilen</button>
+        <button class="btn" id="btnPdf">PDF‑Angebotsentwurf</button>
+        <button class="btn success" id="btnSend">Anfrage mit Richtpreis senden</button>
+      </div>
+    </section>
+
+    <!-- Erfolgsbildschirm -->
+    <section class="card hidden" id="success">
+      <h2>Vielen Dank! Wir melden uns.</h2>
+      <p class="muted">Ihr Projekt wurde übermittelt. Sie erhalten in 1–2 Werktagen eine Rückmeldung mit Terminvorschlägen fürs Aufmaß.</p>
+      <div class="row">
+        <button class="btn" id="btnDownload">Projekt‑PDF herunterladen</button>
+        <button class="btn" id="btnCopyLink">Link kopieren</button>
+        <button class="btn primary" id="btnNew">Neues Projekt starten</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Schlosserei Chromik GbR – Geislingen an der Steige · Tel. / E‑Mail / Website</div>
+      <div>Fertigung in Baden‑Württemberg · Langlebige Materialien · Maßarbeit · <a href="https://instagram.com/schlosserei_chromik_gbr" target="_blank" rel="noopener noreferrer">@schlosserei_chromik_gbr</a></div>
+    </footer>
+  </div>
+
+  <script>
+    // ---------------------------------------------
+    // State & Util
+    // ---------------------------------------------
+    const state = {
+      produkt:null,
+      projekt:{ name:"", ort:"", vorname:"", nachname:"", email:"", telefon:"", typ:"Privat", besonderheiten:"" },
+      details:{},
+      files:[],
+    };
+
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const show = id => { $$('#screenStart, #step1, #step2, #step3, #step4, #success'.replace(/#/g,'#')).forEach(el=>el.classList.add('hidden')); $(id).classList.remove('hidden'); };
+    const stepper = step => {
+      $('#stepper').style.display = step? 'flex':'none';
+      $$('.dot').forEach(d=>d.classList.toggle('active', Number(d.dataset.step)<=step));
+    }
+
+    function requiredOk(){
+      const hasContact = state.projekt.email?.trim() || state.projekt.telefon?.trim();
+      return !!(state.projekt.name?.trim() && state.projekt.ort?.trim() && hasContact);
+    }
+
+    function serialize(){
+      return encodeURIComponent(btoa(JSON.stringify(state)));
+    }
+    function deserialize(q){
+      try{ return JSON.parse(atob(decodeURIComponent(q))); }catch(e){ return null }
+    }
+
+    function copyToClipboard(text){
+      navigator.clipboard?.writeText(text).then(()=>{
+        toast('Link kopiert.');
+      }).catch(()=>{
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        toast('Link kopiert.');
+      })
+    }
+
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg; t.style.position='fixed'; t.style.bottom='20px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='#111827'; t.style.color='white'; t.style.padding='10px 14px'; t.style.borderRadius='10px'; t.style.border='1px solid #2a2f3e'; t.style.zIndex='9999';
+      document.body.appendChild(t); setTimeout(()=>t.remove(), 1800);
+    }
+
+    // ---------------------------------------------
+    // Start & Schritt 1
+    // ---------------------------------------------
+    $('#btnStart').addEventListener('click', ()=>{ show('#step1'); stepper(1); });
+    $('#btnStartLoad').addEventListener('click', ()=>{ loadFromUrl(); });
+    $('#btnLoad').addEventListener('click', ()=>{ loadFromUrl(); });
+    $('#toStart1').addEventListener('click', ()=>{ show('#screenStart'); stepper(0); });
+
+    let selectedKachel = null;
+    $$('#productGrid .kachel').forEach(k=>{
+      k.addEventListener('click', ()=>{
+        $$('#productGrid .kachel').forEach(x=>x.classList.remove('active'));
+        k.classList.add('active'); selectedKachel = k.dataset.value; state.produkt = selectedKachel; $('#toStep2').disabled = false;
+      });
+    })
+
+    $('#toStep2').addEventListener('click', ()=>{ show('#step2'); stepper(2); });
+
+    // ---------------------------------------------
+    // Schritt 2
+    // ---------------------------------------------
+    function bindProjectInputs(){
+      $('#projektname').addEventListener('input', e=> state.projekt.name = e.target.value);
+      $('#einsatzort').addEventListener('input', e=> state.projekt.ort = e.target.value);
+      $('#vorname').addEventListener('input', e=> state.projekt.vorname = e.target.value);
+      $('#nachname').addEventListener('input', e=> state.projekt.nachname = e.target.value);
+      $('#email').addEventListener('input', e=> state.projekt.email = e.target.value);
+      $('#telefon').addEventListener('input', e=> state.projekt.telefon = e.target.value);
+      $('#baustellentyp').addEventListener('change', e=> state.projekt.typ = e.target.value);
+      $('#besonderheiten').addEventListener('input', e=> state.projekt.besonderheiten = e.target.value);
+    }
+    bindProjectInputs();
+
+    $('#backTo1').addEventListener('click', ()=>{ show('#step1'); stepper(1); });
+    $('#toStep3').addEventListener('click', ()=>{
+      if(!requiredOk()){
+        toast('Bitte Projektname, Einsatzort und mind. E‑Mail oder Telefon angeben.');
+        return;
+      }
+      renderDynamicFields();
+      show('#step3'); stepper(3);
+    });
+
+    // ---------------------------------------------
+    // Schritt 3 – Dynamische Felder
+    // ---------------------------------------------
+    const dynamicSpecs = {
+      'Treppe':[
+        {key:'form', label:'Form', type:'select', options:['Gerade','1x Podest','2x Podest','Viertelwange']},
+        {key:'laufbreite', label:'Laufbreite (mm)', type:'number'},
+        {key:'geschosshoehe', label:'Geschosshöhe (mm)', type:'number'},
+        {key:'stufenanzahl', label:'Stufenanzahl', type:'number'},
+        {key:'stufenmaterial', label:'Stufenmaterial', type:'select', options:['Gitterrost','Blech','Holz','WPC']},
+        {key:'traeger', label:'Träger', type:'select', options:['U‑Profil','I‑Profil','Platte','Empfehlung']},
+        {key:'gelaender_treppe', label:'Geländer an Treppe', type:'select', options:['Ja','Nein']},
+        {key:'oberflaeche', label:'Oberfläche', type:'select', options:['roh','verzinkt','pulverbeschichtet (RAL)']},
+        {key:'montage', label:'Montagebedingungen', type:'text', placeholder:'Kran? Zugang? Demontage Altanlage?'}
+      ],
+      'Geländer':[
+        {key:'einsatz', label:'Einsatz', type:'select', options:['Innen','Außen','Balkon','Treppe']},
+        {key:'fuellung', label:'Füllung', type:'select', options:['Stäbe','Glas','Lochblech','Blech glatt','Streckmetall']},
+        {key:'pfosten', label:'Pfostenprofil', type:'select', options:['40×40×3','Ø 42,4 mm rund','Empfehlung']},
+        {key:'handlauf', label:'Handlauf', type:'select', options:['Ø 42,4 mm rund','Rechteck','Holzhandlauf']},
+        {key:'hoehe', label:'Höhe (mm)', type:'number', placeholder:'900 innen, 1000 außen'},
+        {key:'befestigung', label:'Befestigung', type:'select', options:['Aufgesetzt','Stirnseitig','Seitlich (Konsolen)']},
+        {key:'laenge', label:'Länge (lfm)', type:'number'},
+        {key:'oberflaeche', label:'Oberfläche', type:'select', options:['roh','verzinkt','pulverbeschichtet (RAL)']}
+      ],
+      'Balkon / Anbau':[
+        {key:'grundmass', label:'Grundmaß (L × B in mm)', type:'text'},
+        {key:'unterkonstruktion', label:'Unterkonstruktion', type:'select', options:['IPE 160','HEA …','Quadratrohr 100×100×5','Empfehlung']},
+        {key:'stuetzen', label:'Stützen', type:'select', options:['Ja','Nein']},
+        {key:'belag', label:'Belag', type:'select', options:['Alu‑Dielen (RAL 9007)','Holz (bauseits)','Gitterrost','Blech']},
+        {key:'gelaender', label:'Geländer', type:'text', placeholder:'Optionen wie oben'},
+        {key:'anschluss', label:'Anschluss an Bestand', type:'select', options:['Befestigung am Beton','Konsolen','Vor‑Ort‑Prüfung']},
+        {key:'oberflaeche', label:'Oberfläche', type:'select', options:['verzinkt','pulverbeschichtet (RAL 7015 empfohlen)']},
+        {key:'zugang', label:'Zugang', type:'text', placeholder:'Tür, Brüstungshöhe, Abdichtung'}
+      ],
+      'Vordach':[
+        {key:'form', label:'Form', type:'select', options:['Pult','Sattel','Segmentbogen']},
+        {key:'verglasung', label:'Verglasung/Platte', type:'select', options:['ESG/VSG‑Glas','Polycarbonat']},
+        {key:'masse', label:'Maße (L × T)', type:'text'},
+        {key:'konsolen', label:'Konsolen', type:'select', options:['Design A','Design B','Design C']},
+        {key:'ablauf', label:'Wasserablauf', type:'select', options:['Tropfkante','Regenrinne']},
+        {key:'oberflaeche', label:'Oberfläche Stahlteile', type:'select', options:['verzinkt','pulverbeschichtet']}
+      ],
+      'Glas':[
+        {key:'art', label:'Art', type:'select', options:['Brüstung','Seitenteil','Stufe','Sichtschutz']},
+        {key:'masse', label:'Maße', type:'text'},
+        {key:'aufbau', label:'Glasaufbau', type:'text', placeholder:'z. B. VSG 16,76'},
+        {key:'beschlag', label:'Beschläge/Schiene', type:'select', options:['Punkthalter','Schienensystem']},
+        {key:'kanten', label:'Kantenbearbeitung', type:'select', options:['poliert','geschliffen']}
+      ]
+    };
+
+    function renderDynamicFields(){
+      const root = $('#dynamicFields');
+      root.innerHTML = '';
+      const spec = dynamicSpecs[state.produkt] || [];
+      spec.forEach(field => {
+        const wrap = document.createElement('div'); wrap.className = 'field';
+        const label = document.createElement('label'); label.textContent = field.label; wrap.appendChild(label);
+        let input;
+        if(field.type==='select'){
+          input = document.createElement('select'); input.className='select';
+          field.options.forEach(op=>{ const o=document.createElement('option'); o.value=op; o.textContent=op; input.appendChild(o) });
+        } else if(field.type==='number'){
+          input = document.createElement('input'); input.type='number'; input.className='input';
+        } else if(field.type==='text'){
+          input = document.createElement('input'); input.className='input'; input.placeholder = field.placeholder||'';
+        }
+        input.value = state.details[field.key] || '';
+        input.addEventListener('input', e=>{ state.details[field.key] = e.target.value; });
+        input.addEventListener('change', e=>{ state.details[field.key] = e.target.value; });
+        wrap.appendChild(input); root.appendChild(wrap);
+      });
+
+      // Datei-Uploads
+      $('#files').addEventListener('change', e=>{ state.files = Array.from(e.target.files || []); });
+    }
+
+    $('#backTo2').addEventListener('click', ()=>{ show('#step2'); stepper(2); });
+    $('#toStep4').addEventListener('click', ()=>{ buildSummary(); show('#step4'); stepper(4); });
+
+    // ---------------------------------------------
+    // Schritt 4 – Zusammenfassung
+    // ---------------------------------------------
+    function buildSummary(){
+      const s = $('#summary');
+      const kontakt = `${state.projekt.vorname||''} ${state.projekt.nachname||''}`.trim();
+      const kontaktLine = [kontakt, state.projekt.email||null, state.projekt.telefon||null].filter(Boolean).join(' · ');
+
+      const items = Object.entries(state.details).filter(([k,v])=>String(v||'').trim().length);
+      const list = items.map(([k,v])=>`<li><strong>${labelFor(k)}:</strong> <span>${escapeHtml(v)}</span></li>`).join('');
+
+      s.innerHTML = `
+        <div class="grid cols-2">
+          <div>
+            <h3 style="margin-top:0">Projekt</h3>
+            <p><strong>Produkt:</strong> ${escapeHtml(state.produkt||'–')}</p>
+            <p><strong>Projektname:</strong> ${escapeHtml(state.projekt.name||'–')}</p>
+            <p><strong>Einsatzort:</strong> ${escapeHtml(state.projekt.ort||'–')}</p>
+            <p><strong>Kontakt:</strong> ${escapeHtml(kontaktLine||'–')}</p>
+            <p><strong>Typ:</strong> ${escapeHtml(state.projekt.typ||'–')}</p>
+            ${state.projekt.besonderheiten?`<p><strong>Besonderheiten:</strong> ${escapeHtml(state.projekt.besonderheiten)}</p>`:''}
+          </div>
+          <div>
+            <h3 style="margin-top:0">Spezifikation</h3>
+            ${list?`<ul>${list}</ul>`:'<p class="muted">Keine Details angegeben.</p>'}
+            <p class="muted">Inspiration & Beispiele: <a href="https://instagram.com/schlosserei_chromik_gbr" target="_blank">@schlosserei_chromik_gbr</a></p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <p class="muted">Hinweis: Der Betrag ist ein unverbindlicher Richtpreis. Das verbindliche Angebot folgt nach Vor‑Ort‑Aufmaß und technischer Prüfung gemäß DIN EN 1090.</p>
+      `;
+    }
+
+    function labelFor(key){
+      const map={
+        form:'Form', laufbreite:'Laufbreite (mm)', geschosshoehe:'Geschosshöhe (mm)', stufenanzahl:'Stufenanzahl',
+        stufenmaterial:'Stufenmaterial', traeger:'Träger', gelaender_treppe:'Geländer an Treppe', oberflaeche:'Oberfläche', montage:'Montagebedingungen',
+        einsatz:'Einsatz', fuellung:'Füllung', pfosten:'Pfostenprofil', handlauf:'Handlauf', hoehe:'Höhe (mm)', befestigung:'Befestigung', laenge:'Länge (lfm)',
+        grundmass:'Grundmaß', unterkonstruktion:'Unterkonstruktion', stue tzen:'Stützen', belag:'Belag', gelaender:'Geländer', anschluss:'Anschluss', zugang:'Zugang',
+        verglasung:'Verglasung/Platte', masse:'Maße', konsolen:'Konsolen', ablauf:'Wasserablauf',
+        art:'Art', aufbau:'Glasaufbau', beschlag:'Beschläge/Schiene', kanten:'Kantenbearbeitung'
+      };
+      return map[key]||key;
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+    }
+
+    // ---------------------------------------------
+    // Aktionen
+    // ---------------------------------------------
+    $('#backTo3').addEventListener('click', ()=>{ show('#step3'); stepper(3); });
+    $('#btnPdf').addEventListener('click', ()=>{ window.print(); });
+
+    $('#btnShare').addEventListener('click', ()=>{
+      const url = new URL(window.location.href);
+      url.searchParams.set('p', serialize());
+      copyToClipboard(url.toString());
+    });
+
+    $('#btnSend').addEventListener('click', ()=>{
+      // Kein Backend: Wir simulieren das Absenden und zeigen den Success‑Screen.
+      show('#success'); stepper(0);
+    });
+
+    $('#btnDownload').addEventListener('click', ()=> window.print());
+    $('#btnCopyLink').addEventListener('click', ()=>{
+      const url = new URL(window.location.href); url.searchParams.set('p', serialize()); copyToClipboard(url.toString());
+    });
+    $('#btnNew').addEventListener('click', ()=>{ window.location.href = window.location.pathname; });
+
+    function loadFromUrl(){
+      const p = new URLSearchParams(location.search).get('p');
+      const s = p && deserialize(p);
+      if(!s){ toast('Kein Projekt im Link gefunden.'); return; }
+      Object.assign(state, s);
+      // UI auffüllen
+      show('#step1'); stepper(1);
+      // Produkt markieren
+      $$('#productGrid .kachel').forEach(k=>{
+        if(k.dataset.value===state.produkt){ k.classList.add('active'); $('#toStep2').disabled=false; }
+      });
+      // Projektdaten
+      $('#projektname').value = state.projekt.name||'';
+      $('#einsatzort').value = state.projekt.ort||'';
+      $('#vorname').value = state.projekt.vorname||'';
+      $('#nachname').value = state.projekt.nachname||'';
+      $('#email').value = state.projekt.email||'';
+      $('#telefon').value = state.projekt.telefon||'';
+      $('#baustellentyp').value = state.projekt.typ||'Privat';
+      $('#besonderheiten').value = state.projekt.besonderheiten||'';
+      toast('Projekt geladen.');
+    }
+
+    // Wenn beim Aufruf bereits ?p=… vorhanden ist, direkt in den Wizard springen
+    (function init(){
+      const p = new URLSearchParams(location.search).get('p');
+      if(p){ $('#btnStart').click(); loadFromUrl(); }
+    })();
+  </script>
+</body>
+</html>
